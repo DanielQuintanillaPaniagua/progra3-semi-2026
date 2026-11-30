@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#171717" />
+    <title>TERMAL / Conversor neuronal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+    <div class="topline">
+        <div class="container d-flex justify-content-between"><span>LAB / PROGRAMACIÓN III</span><span>UGB <i
+                    class="bi bi-arrow-up-right"></i></span></div>
+    </div>
+    <nav class="navbar navbar-dark">
+        <div class="container"><a class="brand" href="#"><span class="brand-mark">T.</span><span>TERMAL<span
+                        class="brand-slash">/</span></span></a><span class="nav-note"><span class="status-dot"></span>
+                SISTEMA DE INFERENCIA</span></div>
+    </nav>
+
+    <header class="hero">
+        <div class="container hero-inner">
+            <div class="eyebrow"><span class="eyebrow-line"></span> CONVERSIÓN DE TEMPERATURA CON IA <span
+                    class="eyebrow-index">[ 01 — 02 ]</span></div>
+            <h1>Una entrada.<br /><span>Dos destinos.</span></h1>
+            <p class="hero-copy">Introduce grados Celsius y deja que la red neuronal estime el resultado. Cambia de
+                escala cuando lo necesites.</p>
+            <div class="hero-meta"><span>PYTHON + KERAS</span><span>·</span><span>MODELOS
+                    .H5</span><span>·</span><span>INFERENCIA LOCAL</span></div>
+        </div>
+    </header>
+
+    <main class="container content-wrap">
+        <div class="section-heading"><span>01 / CONVERTIDOR</span><span class="section-rule"></span><span
+                class="mono">INPUT → OUTPUT</span></div>
+        <div class="row g-4 align-items-start">
+            <div class="col-12 col-lg-7">
+                <section class="panel converter-panel">
+                    <div class="panel-top">
+                        <div><span class="micro-label">ENTRADA DEL SISTEMA</span>
+                            <h2>Temperatura base</h2>
+                        </div><span class="panel-number">A—01</span>
+                    </div>
+                    <form id="formConverter" novalidate>
+                        <label for="inputCelsius" class="field-label">VALOR EN CELSIUS <span>°C</span></label>
+                        <div class="input-wrap"><input id="inputCelsius" type="number" step="any" placeholder="25.0"
+                                required autofocus /><span class="input-unit">°C</span></div>
+                        <div class="field-hint">La temperatura de entrada se mantiene en grados Celsius.</div>
+                        <label for="unitSelect" class="field-label select-label">ESCALA DE SALIDA</label>
+                        <div class="select-wrap"><select id="unitSelect">
+                                <option value="fahrenheit">Fahrenheit — °F</option>
+                                <option value="kelvin">Kelvin — K</option>
+                            </select><i class="bi bi-chevron-down"></i></div>
+                        <div class="model-note"><span class="model-indicator"></span><span>MODELO ACTIVO</span><strong
+                                id="modelName">modelo_f.h5</strong></div>
+                        <button type="submit" id="btnConvertir" class="convert-button"><span id="btnText">EJECUTAR
+                                CONVERSIÓN <i class="bi bi-arrow-up-right"></i></span><span id="btnSpinner"
+                                class="d-none"><span
+                                    class="spinner-border spinner-border-sm me-2"></span>PROCESANDO</span></button>
+                    </form>
+                </section>
+            </div>
+            <div class="col-12 col-lg-5">
+                <section class="panel result-panel d-none" id="resultPanel" aria-live="polite">
+                    <div class="panel-top">
+                        <div><span class="micro-label">SALIDA / PREDICCIÓN</span>
+                            <h2>Resultado estimado</h2>
+                        </div><span class="result-mark"><i class="bi bi-activity"></i></span>
+                    </div>
+                    <div class="result-display"><span class="result-caption">RED NEURONAL</span>
+                        <div class="result-number" id="resultValue">—</div><span class="result-unit"
+                            id="resultUnit">°F</span>
+                    </div>
+                    <div class="result-details">
+                        <div><span>ENTRADA</span><strong id="cmpCelsius">—</strong><small>°C</small></div>
+                        <div><span>FÓRMULA DE REFERENCIA</span><strong id="cmpFormula">—</strong><small
+                                id="formulaUnit">°F</small></div>
+                    </div>
+                    <div class="error-line"><span>DIFERENCIA ABSOLUTA</span><strong id="errorBadge">—</strong></div>
+                </section>
+                <section class="empty-state" id="emptyState"><span class="empty-symbol">[ + ]</span>
+                    <h3>En espera de datos</h3>
+                    <p>El resultado de la red neuronal aparecerá aquí después de ejecutar una conversión.</p>
+                    <div class="empty-foot">STATUS: STANDBY</div>
+                </section>
+                <div class="notice"><i class="bi bi-info-circle"></i>
+                    <p>La predicción proviene del modelo seleccionado. La fórmula matemática se muestra como referencia
+                        para comparar su precisión.</p>
+                </div>
+            </div>
+        </div>
+
+        <section class="history-section d-none" id="historialCard">
+            <div class="section-heading"><span>02 / REGISTRO</span><span class="section-rule"></span><button
+                    id="btnLimpiar" class="clear-button">LIMPIAR <i class="bi bi-trash3"></i></button></div>
+            <div class="panel history-panel">
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th>CELSIUS</th>
+                                <th>ESCALA</th>
+                                <th>MODELO</th>
+                                <th>REFERENCIA</th>
+                                <th>DIFERENCIA</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historialBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        <div id="errorPanel" class="error-panel d-none" role="alert"><i class="bi bi-exclamation-triangle"></i><span
+                id="errorMsg"></span></div>
+    </main>
+
+    <footer>
+        <div class="container footer-inner"><span>TERMAL<span class="brand-slash">/</span> LABORATORIO DE
+                CONVERSIÓN</span><span>PROGRAMACIÓN III <b>·</b> 2026</span><span>HECHO PARA APRENDER. <i
+                    class="bi bi-lightning-charge"></i></span></div>
+    </footer>
+    <script src="app.js"></script>
+</body>
+
+</html>
